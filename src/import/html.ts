@@ -127,7 +127,7 @@ function prepareContent(html: string, parse: HtmlParser, base?: string): string 
 }
 
 function cellText(cell: Element): string {
-  return (cell.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|');
+  return (cell.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 }
 
 function rowCells(row: Element): string[] {

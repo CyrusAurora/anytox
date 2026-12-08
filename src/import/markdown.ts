@@ -79,12 +79,22 @@ function parseFrontMatter(markdown: string): FrontMatter {
   return { data, body: lines.slice(end + 1).join('\n') };
 }
 
+function replaceUntilStable(value: string, pattern: RegExp, replacement: string): string {
+  let current = value;
+  for (let pass = 0; pass < 5; pass += 1) {
+    const next = current.replace(pattern, replacement);
+    if (next === current) {
+      break;
+    }
+    current = next;
+  }
+  return current;
+}
+
 function stripInlineHtml(value: string): string {
-  return value
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/?[A-Za-z][^>]*>/g, '')
-    .trim();
+  const withoutComments = replaceUntilStable(value, /<!--[\s\S]*?-->/g, '');
+  const withBreaks = withoutComments.replace(/<br\s*\/?>/gi, '\n');
+  return replaceUntilStable(withBreaks, /<\/?[A-Za-z][^>]*>/g, '').trim();
 }
 
 function plainText(value: string): string {

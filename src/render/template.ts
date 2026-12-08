@@ -23,7 +23,15 @@ function collapse(value: string): string {
 }
 
 function plainText(value: string): string {
-  return collapse(inlineToText(value).replace(/<\/?[A-Za-z][^>]*>/g, ''));
+  let text = inlineToText(value);
+  for (let pass = 0; pass < 5; pass += 1) {
+    const next = text.replace(/<\/?[A-Za-z][^>]*>/g, '');
+    if (next === text) {
+      break;
+    }
+    text = next;
+  }
+  return collapse(text);
 }
 
 function firstParagraph(doc: Doc): string | undefined {

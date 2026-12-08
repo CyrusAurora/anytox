@@ -155,30 +155,19 @@ export function parseFlow(text: string): FlowDiagram | null {
 
   for (let index = start; index < lines.length; index += 1) {
     const line = lines[index];
-    const labeled = /^(.+?)\s*--\s*(.*?)\s*-->\s*(.+?)$/.exec(line);
-    if (labeled) {
-      const from = parseNodeToken(labeled[1]);
-      const to = parseNodeToken(labeled[3]);
+    const arrow = line.indexOf('-->');
+    if (arrow > 0) {
+      const left = line.slice(0, arrow);
+      const dashes = left.indexOf('--');
+      const from = parseNodeToken(dashes > 0 ? left.slice(0, dashes) : left);
+      const to = parseNodeToken(line.slice(arrow + 3));
       if (!from || !to) {
         return null;
       }
       mergeNode(nodes, from);
       mergeNode(nodes, to);
-      const label = labeled[2].trim();
+      const label = dashes > 0 ? left.slice(dashes + 2).trim() : '';
       edges.push({ from: from.id, to: to.id, ...(label === '' ? {} : { label }) });
-      continue;
-    }
-
-    const plain = /^(.+?)\s*-->\s*(.+?)$/.exec(line);
-    if (plain) {
-      const from = parseNodeToken(plain[1]);
-      const to = parseNodeToken(plain[2]);
-      if (!from || !to) {
-        return null;
-      }
-      mergeNode(nodes, from);
-      mergeNode(nodes, to);
-      edges.push({ from: from.id, to: to.id });
       continue;
     }
 
