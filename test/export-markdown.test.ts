@@ -279,4 +279,14 @@ describe('markdown export round trip', () => {
       ['Feb', 20, 5],
     ]);
   });
+
+  it('neutralises every comment terminator in speaker notes', () => {
+    const doc: Doc = {
+      v: 1,
+      title: 'Notes',
+      sections: [{ id: 's1', heading: 'A', notes: 'one --> two --!> three', blocks: [{ t: 'p', text: 'x' }] }],
+    };
+    const markdown = docToMarkdown(doc);
+    expect(markdown).toContain('<!-- notes: one -- > two -- > three -->');
+  });
 });

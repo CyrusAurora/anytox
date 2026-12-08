@@ -1,5 +1,5 @@
 import { realpathSync } from 'node:fs';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Block, Doc } from './schema.js';
 
@@ -231,20 +231,18 @@ export async function embedLocalImages(
         continue;
       }
 
-      let size = 0;
+      let bytes: Uint8Array;
       try {
-        size = (await stat(full)).size;
+        bytes = new Uint8Array(await readFile(full));
       } catch {
         warnings(`Skipped missing image: ${block.src}`);
         continue;
       }
 
-      if (size > maxBytes) {
+      if (bytes.length > maxBytes) {
         warnings(`Skipped image larger than ${Math.round(maxBytes / (1024 * 1024))} MB: ${block.src}`);
         continue;
       }
-
-      const bytes = new Uint8Array(await readFile(full));
       const value = dataUri(mime, bytes);
       const name = uniqueAssetName(path.basename(full), assets, value);
       assets[name] = value;

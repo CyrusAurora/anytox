@@ -47,6 +47,7 @@ interface Point {
   y: number;
 }
 
+const MAX_FLOW_LINE = 400;
 const NODE_TOKEN = /^([\p{L}\p{N}_][\p{L}\p{N}_.:-]*)\s*(?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\})?\s*$/u;
 const FONT_SIZE = 14;
 const CHAR_WIDTH = 7;
@@ -135,7 +136,7 @@ export function parseFlow(text: string): FlowDiagram | null {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== '');
-  if (lines.length === 0) {
+  if (lines.length === 0 || lines.some((line) => line.length > MAX_FLOW_LINE)) {
     return null;
   }
 

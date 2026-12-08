@@ -65,7 +65,8 @@ function parseFrontMatter(markdown: string): FrontMatter {
 
   const data: Record<string, string> = {};
   for (let index = 1; index < end; index += 1) {
-    const match = /^([A-Za-z][\w-]*)\s*:\s*(.*)$/.exec(lines[index].trim());
+    const line = lines[index].trim();
+    const match = line.length > 2000 ? null : /^([A-Za-z][\w-]*)\s*:\s*(.*)$/.exec(line);
     if (!match) {
       continue;
     }

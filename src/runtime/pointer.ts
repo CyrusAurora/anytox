@@ -17,7 +17,7 @@ function tokens(pointer: string): string[] {
 }
 
 function isIndexKey(key: string | undefined): boolean {
-  return key === '-' || (key !== undefined && /^(0|[1-9]\d*)$/.test(key));
+  return typeof key === 'string' && (key === '-' || /^(0|[1-9]\d*)$/.test(key));
 }
 
 function arrayIndex(key: string, length: number, allowEnd: boolean): number | undefined {

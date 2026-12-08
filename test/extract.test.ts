@@ -57,4 +57,11 @@ describe('extractDoc', () => {
       'Invalid AnyToX document',
     );
   });
+
+  it('finds the document script when the id attribute follows other attributes', () => {
+    const html =
+      '<html><body><script type="application/json"  id="anytox-doc">' +
+      '{"v":1,"title":"T","sections":[]}</' + 'script></body></html>';
+    expect(extractDoc(html).title).toBe('T');
+  });
 });

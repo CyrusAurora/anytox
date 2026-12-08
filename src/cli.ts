@@ -166,8 +166,8 @@ async function writeOutput(file: string, content: string): Promise<number> {
 }
 
 function openPath(file: string): void {
-  const command = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
-  const args = process.platform === 'win32' ? ['/c', 'start', '', file] : [file];
+  const command = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer.exe' : 'xdg-open';
+  const args = [file];
 
   try {
     const child = spawn(command, args, { detached: true, stdio: 'ignore' });

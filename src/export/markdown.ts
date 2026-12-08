@@ -154,7 +154,7 @@ function renderBlock(doc: Doc, block: Block): string {
 }
 
 function notesMarkdown(notes: string): string {
-  return `<!-- notes: ${notes.replace(/-->/g, '-- >')} -->`;
+  return `<!-- notes: ${notes.replace(/--!?>/g, '-- >')} -->`;
 }
 
 function sectionMarkdown(doc: Doc, section: Section): string {

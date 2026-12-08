@@ -319,4 +319,8 @@ describe('renderDiagram', () => {
 
     expect(viewBoxWidth(wide)).toBeGreaterThan(viewBoxWidth(narrow));
   });
+
+  it('does not parse a line longer than the limit', () => {
+    expect(parseFlow(`flow LR\nA[Start] --> B[${'x'.repeat(500)}]`)).toBeNull();
+  });
 });

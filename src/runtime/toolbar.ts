@@ -184,7 +184,7 @@ export function mountToolbar(ctx: ToolbarContext): ToolbarController {
 
   themeSwatches.addEventListener('keydown', (event) => {
     const current = themeItems.findIndex((item) => item === document.activeElement);
-    let next = current;
+    let next: number;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       next = current < 0 ? 0 : (current + 1) % themeItems.length;
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {

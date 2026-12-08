@@ -30,7 +30,7 @@ function defaultParser(html: string): Document {
   return document as unknown as Document;
 }
 
-const ANYTOX_SCRIPT = /<script\b[^>]*(?:^|\s)id\s*=\s*(["'])anytox-doc\1/i;
+const ANYTOX_SCRIPT = /<script\b[^>]*\sid\s*=\s*(["'])anytox-doc\1/i;
 const DROP_SELECTOR = 'script,style,nav,footer,aside,form,iframe,svg,noscript';
 const MIN_CONTENT_LENGTH = 200;
 const EXCERPT_LIMIT = 200;

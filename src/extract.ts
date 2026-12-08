@@ -1,7 +1,7 @@
 import { validate } from './schema.js';
 import type { Doc } from './schema.js';
 
-const DOC_SCRIPT = /<script\b[^>]*(?:^|\s)id\s*=\s*(["'])anytox-doc\1[^>]*>([\s\S]*?)<\/script>/i;
+const DOC_SCRIPT = /<script\b[^>]*\sid\s*=\s*(["'])anytox-doc\1[^>]*>([\s\S]*?)<\/script>/i;
 
 export function extractDoc(html: string): Doc {
   const match = DOC_SCRIPT.exec(html);
