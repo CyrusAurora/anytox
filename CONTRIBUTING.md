@@ -81,7 +81,7 @@ For a new input rule or render feature, include a test that shows the input and 
 
 Documentation pages live in `docs/`. The CI docs job runs offline lychee checks on Markdown, so use relative links that resolve in the repository. Do not add links to files or headings that do not exist.
 
-Release notes live in `docs/release-notes/` and are named after the release tag, such as `v1.0.0.md`. The release workflow requires that file.
+Release notes live in `docs/release-notes/` and are named after the release tag, such as `v1.0.1.md`. The release workflow requires that file.
 
 ## License
 

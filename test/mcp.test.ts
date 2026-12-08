@@ -159,7 +159,7 @@ describe('mcp server', () => {
     expect(supported.result).toMatchObject({
       protocolVersion: '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'anytox', version: '1.0.0' },
+      serverInfo: { name: 'anytox', version: '1.0.1' },
     });
 
     const fallback = await server.request('initialize', { protocolVersion: '2020-01-01' });
