@@ -1,0 +1,76 @@
+{
+  "name": "anytox",
+  "version": "1.0.0",
+  "description": "Turn Markdown, CSV, PDF or a web page into one editable HTML file that reads as a page and presents as a deck.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "markdown",
+    "html",
+    "slides",
+    "presentation",
+    "deck",
+    "csv",
+    "pdf",
+    "charts",
+    "offline",
+    "single-file",
+    "mcp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CyrusAurora/anytox.git"
+  },
+  "homepage": "https://github.com/CyrusAurora/anytox#readme",
+  "bugs": "https://github.com/CyrusAurora/anytox/issues",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "anytox": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "pretypecheck": "node scripts/build.mjs --runtime-only",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "e2e": "playwright test",
+    "pretest": "node scripts/build.mjs --runtime-only"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/turndown": "^5.0.6",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "linkedom": "^0.18.15",
+    "marked": "^18.4.0",
+    "turndown": "^7.2.5",
+    "unpdf": "^3.0.0"
+  }
+}

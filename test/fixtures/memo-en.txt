@@ -1,0 +1,7 @@
+Launch notes
+
+We reviewed the release checklist.
+
+Open items
+- confirm the rollout window
+- publish the change log

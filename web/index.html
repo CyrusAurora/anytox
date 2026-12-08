@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-__RUNTIME_HASH__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https:; frame-src 'self' blob: about:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>AnyToX</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="app-header">
+  <a class="wordmark" href="./">AnyToX</a>
+  <div class="header-actions">
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="language">
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    </div>
+    <a id="repo-link" class="repo-link" href="https://github.com/CyrusAurora/anytox" data-i18n-aria-label="repo">GitHub</a>
+  </div>
+</header>
+
+<main class="app-main">
+  <section class="panel" aria-labelledby="input-heading">
+    <h1 id="input-heading" class="visually-hidden" data-i18n="drop">Drop a file here, or click to choose</h1>
+
+    <button type="button" id="drop-zone" class="drop-zone">
+      <span class="drop-text" data-i18n="drop">Drop a file here, or click to choose</span>
+      <span class="drop-hint" data-i18n="dropHint">Markdown, CSV, text, PDF, HTML</span>
+    </button>
+
+    <input id="file-input" class="visually-hidden" type="file" accept=".md,.markdown,.txt,.csv,.tsv,.html,.htm,.pdf,text/markdown,text/plain,text/csv,text/html,application/pdf">
+
+    <label class="paste-label" for="paste-text" data-i18n="pasteLabel">or paste text</label>
+    <textarea id="paste-text" class="paste-text" rows="6" data-i18n-placeholder="pastePlaceholder" placeholder="Paste Markdown, CSV or plain text here"></textarea>
+    <button type="button" id="convert" class="button convert-button" data-i18n="convert">Convert</button>
+
+    <div class="samples">
+      <span class="samples-label" data-i18n="trySample">Try a sample</span>
+      <button type="button" class="chip" data-sample="zh" data-i18n="sampleZh">中文示例</button>
+      <button type="button" class="chip" data-sample="en" data-i18n="sampleEn">English sample</button>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="preview-panel" aria-label="Preview" data-i18n-aria-label="preview">
+    <div class="controls">
+      <div class="control">
+        <span id="theme-label" class="control-label" data-i18n="theme">Theme</span>
+        <div class="theme-swatches" role="group" aria-labelledby="theme-label">
+          <button type="button" class="theme-swatch" data-theme-choice="paper" aria-pressed="true" aria-label="Paper" title="Paper">
+            <span class="theme-swatch-dot" style="--sw-bg-light:#faf8f3;--sw-bg-dark:#171512;--sw-accent-light:#b4442c;--sw-accent-dark:#e2775c" aria-hidden="true"></span>
+            <span class="theme-swatch-name" data-i18n="paper">Paper</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="ink" aria-pressed="false" aria-label="Ink" title="Ink">
+            <span class="theme-swatch-dot" style="--sw-bg-light:#f6f7f9;--sw-bg-dark:#0d0f12;--sw-accent-light:#2563eb;--sw-accent-dark:#4d8dff" aria-hidden="true"></span>
+            <span class="theme-swatch-name" data-i18n="ink">Ink</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="studio" aria-pressed="false" aria-label="Studio" title="Studio">
+            <span class="theme-swatch-dot" style="--sw-bg-light:#fffdf7;--sw-bg-dark:#111111;--sw-accent-light:#ff5a1f;--sw-accent-dark:#ff7a45" aria-hidden="true"></span>
+            <span class="theme-swatch-name" data-i18n="studio">Studio</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="sage" aria-pressed="false" aria-label="Sage" title="Sage">
+            <span class="theme-swatch-dot" style="--sw-bg-light:#f5f7f2;--sw-bg-dark:#121713;--sw-accent-light:#2f7d5b;--sw-accent-dark:#5fbf8f" aria-hidden="true"></span>
+            <span class="theme-swatch-name" data-i18n="sage">Sage</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="mono" aria-pressed="false" aria-label="Mono" title="Mono">
+            <span class="theme-swatch-dot" style="--sw-bg-light:#ffffff;--sw-bg-dark:#0b0b0b;--sw-accent-light:#111111;--sw-accent-dark:#f2f2f2" aria-hidden="true"></span>
+            <span class="theme-swatch-name" data-i18n="mono">Mono</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="dusk" aria-pressed="false" aria-label="Dusk" title="Dusk">
+            <span class="theme-swatch-dot" style="--sw-bg-light:#f7f5fb;--sw-bg-dark:#0f0d1a;--sw-accent-light:#6246ea;--sw-accent-dark:#9d8cff" aria-hidden="true"></span>
+            <span class="theme-swatch-name" data-i18n="dusk">Dusk</span>
+          </button>
+        </div>
+      </div>
+      <div class="control">
+        <span id="view-label" class="control-label" data-i18n="view">View</span>
+        <div class="segmented" role="group" aria-labelledby="view-label">
+          <button type="button" data-view-choice="page" aria-pressed="true" data-i18n="page">Page</button>
+          <button type="button" data-view-choice="deck" aria-pressed="false" data-i18n="deck">Deck</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-frame">
+      <iframe id="preview" title="Preview" data-i18n-title="preview" sandbox="allow-scripts allow-downloads allow-modals allow-popups"></iframe>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="download" class="button primary" data-i18n="download">Download .html</button>
+      <button type="button" id="open-tab" class="button" data-i18n="openTab">Open in new tab</button>
+      <button type="button" id="copy-md" class="button" data-i18n="copyMd">Copy Markdown</button>
+    </div>
+  </section>
+</main>
+
+<section id="ai-panel" hidden></section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
