@@ -222,7 +222,7 @@ Coverage excludes the runtime, generated runtime source, and `src/cli.ts`.
 The CI workflow has these jobs:
 
 - `test`: install, typecheck, build, and coverage
-- `cli`: a build, unit test, and CLI smoke test on Ubuntu, macOS, and Windows with Node 22 and 24
+- `cli`: a build, unit test, and CLI smoke test on Ubuntu with Node 22 and 24, and on macOS and Windows with Node 22
 - `pack`: verify that the npm package contains only allowed files
 - `e2e`: build the package and site, install Chromium, run the browser export test, run Playwright, and upload failure artifacts
 - `secrets`: scan git history with gitleaks
