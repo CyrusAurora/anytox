@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -137,11 +137,6 @@ describe('mcp server', () => {
   let server: TestServer;
 
   beforeAll(() => {
-    spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs')], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      timeout: 120_000,
-    });
     dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'anytox-mcp-')));
     writeFileSync(
       path.join(dir, 'report.md'),

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   embedLocalImages,
   embedRemoteImages,
@@ -63,14 +63,6 @@ function run(args: string[], options: RunOptions = {}): RunResult {
     stderr: result.stderr ?? '',
   };
 }
-
-beforeAll(() => {
-  spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs')], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    timeout: 120_000,
-  });
-}, 120_000);
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) {
