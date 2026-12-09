@@ -205,13 +205,75 @@ describe('cli conversions', () => {
     const input = path.join(dir, 'ai.md');
     writeFileSync(input, '# AI\n\n## Part\n\nBody.\n');
 
-    const result = run([input, '--ai', '-o', path.join(dir, 'ai.html')], {
-      cwd: dir,
-      clearAiKeys: true,
-    });
+    const result = run(
+      [input, '--ai', '--provider', 'openrouter', '--model', 'some/model', '-o', path.join(dir, 'ai.html')],
+      { cwd: dir, clearAiKeys: true },
+    );
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('ANYTOX_API_KEY');
-    expect(result.stderr).toContain('AGNES_API_KEY');
+    expect(result.stderr).toContain('OPENROUTER_API_KEY');
+    expect(result.stderr).not.toContain('AGNES_API_KEY');
+  });
+
+  it('asks for a provider when --ai has none', () => {
+    const dir = tempDir();
+    const input = path.join(dir, 'ai.md');
+    writeFileSync(input, '# AI\n\n## Part\n\nBody.\n');
+    const output = path.join(dir, 'ai.html');
+
+    const result = run([input, '--ai', '-o', output], {
+      cwd: dir,
+      clearAiKeys: true,
+      env: { ANYTOX_API_KEY: 'sk-test', AGNES_API_KEY: 'agnes-test' },
+    });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('--provider');
+    expect(result.stderr).toContain('--model');
+    expect(result.stderr).toContain('ANYTOX_API_KEY');
+    expect(result.stderr).not.toMatch(/agnes/i);
+    expect(existsSync(output)).toBe(false);
+  });
+
+  it('treats --base-url without --provider as an OpenAI-compatible service', () => {
+    const dir = tempDir();
+    const input = path.join(dir, 'ai.md');
+    writeFileSync(input, '# AI\n\n## Part\n\nBody.\n');
+
+    const result = run([input, '--ai', '--base-url', 'https://api.example.test/v1', '-o', path.join(dir, 'ai.html')], {
+      cwd: dir,
+      clearAiKeys: true,
+      env: { ANYTOX_API_KEY: 'sk-test' },
+    });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('Missing model');
+    expect(result.stderr).toContain('openai-compatible');
+  });
+
+  it('reads AGNES_API_KEY only for the agnes provider', () => {
+    const dir = tempDir();
+    const input = path.join(dir, 'ai.md');
+    writeFileSync(input, '# AI\n\n## Part\n\nBody.\n');
+    const args = (provider: string): string[] => [
+      input, '--ai', '--provider', provider, '--model', 'm', '--base-url', 'http://127.0.0.1:9/v1', '-o', path.join(dir, 'ai.html'),
+    ];
+
+    const other = run(args('openai-compatible'), { cwd: dir, clearAiKeys: true, env: { AGNES_API_KEY: 'agnes-test' } });
+    expect(other.status).toBe(2);
+    expect(other.stderr).toContain('Missing API key');
+
+    const agnes = run(args('agnes'), { cwd: dir, clearAiKeys: true, env: { AGNES_API_KEY: 'agnes-test' } });
+    expect(agnes.stderr).not.toContain('Missing API key');
+  });
+
+  it('rejects an unknown provider with the valid choices', () => {
+    const dir = tempDir();
+    const input = path.join(dir, 'ai.md');
+    writeFileSync(input, '# AI\n\n## Part\n\nBody.\n');
+
+    const result = run([input, '--ai', '--provider', 'nope'], { cwd: dir, clearAiKeys: true });
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('Unknown provider: nope');
+    expect(result.stderr).toContain('openrouter');
   });
 
   it('skips AI for CSV input without requiring a key', () => {
@@ -242,11 +304,11 @@ describe('cli conversions', () => {
 
     const version = run(['--version']);
     expect(version.status).toBe(0);
-    expect(version.stdout.trim()).toBe('1.0.1');
+    expect(version.stdout.trim()).toBe('1.0.2');
 
     const shortVersion = run(['-v']);
     expect(shortVersion.status).toBe(0);
-    expect(shortVersion.stdout.trim()).toBe('1.0.1');
+    expect(shortVersion.stdout.trim()).toBe('1.0.2');
   });
 });
 

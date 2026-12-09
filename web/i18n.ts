@@ -35,6 +35,7 @@ export interface Strings {
   failed: string;
   aiTitle: string;
   aiProvider: string;
+  aiChooseProvider: string;
   aiOtherProvider: string;
   aiModel: string;
   aiModelPlaceholder: string;
@@ -90,6 +91,7 @@ const EN: Strings = {
   failed: 'Could not convert this file.',
   aiTitle: 'Arrange with AI (optional)',
   aiProvider: 'Provider',
+  aiChooseProvider: 'Choose a provider',
   aiOtherProvider: 'Other OpenAI-compatible',
   aiModel: 'Model',
   aiModelPlaceholder: 'e.g. a :free model id',
@@ -102,7 +104,7 @@ const EN: Strings = {
   aiArrange: 'Arrange',
   aiArranging: 'Arranging…',
   aiCancel: 'Cancel',
-  aiMissing: 'Enter a model, an API key, and a base URL.',
+  aiMissing: 'Choose a provider, then enter a model and an API key. Other services also need a base URL.',
   aiKeyRejected: 'The key was rejected.',
   aiProviderBusy: 'The provider is busy. Try again in a minute.',
   aiUnreachable: "This provider can't be reached from the browser. Use the command line instead.",
@@ -145,6 +147,7 @@ const ZH: Strings = {
   failed: '无法转换这个文件。',
   aiTitle: '用 AI 整理结构（可选）',
   aiProvider: '服务商',
+  aiChooseProvider: '选择服务商',
   aiOtherProvider: '其他 OpenAI 兼容',
   aiModel: '模型',
   aiModelPlaceholder: 'e.g. a :free model id',
@@ -157,7 +160,7 @@ const ZH: Strings = {
   aiArrange: '整理',
   aiArranging: '正在整理…',
   aiCancel: '取消',
-  aiMissing: '请填写模型、API 密钥和基础 URL。',
+  aiMissing: '请先选择服务商，再填写模型和 API 密钥；其他服务还需要基础 URL。',
   aiKeyRejected: '密钥被拒绝。',
   aiProviderBusy: '服务商繁忙，请一分钟后再试。',
   aiUnreachable: '无法从这个浏览器访问该服务商，请改用命令行。',

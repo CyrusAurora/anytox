@@ -57,7 +57,7 @@ A saved Doc JSON file is validated and rendered directly. This is useful for edi
 | `--lang <code>` | Set the document language |
 | `--json` | Print normalized Doc JSON instead of writing HTML |
 | `--ai` | Ask a model for a section outline before rendering |
-| `--provider <name>` | Use `agnes`, `openrouter`, or `openai-compatible` |
+| `--provider <name>` | Choose the service for `--ai`: `openrouter`, `openai-compatible`, or `agnes` |
 | `--model <id>` | Set the model id |
 | `--base-url <url>` | Set the OpenAI-compatible base URL |
 | `--no-embed` | Keep remote `https:` images as links |
@@ -187,11 +187,13 @@ ANYTOX_API_KEY=... npx anytox notes.txt --ai --provider openrouter --model <mode
 
 | Provider | Default base URL | Default model | Key variable |
 | --- | --- | --- | --- |
-| `agnes` | `https://apihub.agnes-ai.com/v1` | `agnes-3.0-flash` | `AGNES_API_KEY` |
 | `openrouter` | `https://openrouter.ai/api/v1` | none, set `--model` | `OPENROUTER_API_KEY` |
 | `openai-compatible` | none, set `--base-url` | none, set `--model` | `ANYTOX_API_KEY` |
+| `agnes` | `https://apihub.agnes-ai.com/v1` | `agnes-3.0-flash` | `AGNES_API_KEY` |
 
-`ANYTOX_API_KEY` takes precedence when set. Keys are read from the environment, never from a command-line flag.
+There is no default provider. `--ai` needs `--provider`, or `--base-url` on its own, which means `openai-compatible`. Without either it stops and tells you what to pass. Always set `--model`, except with `agnes`, which has a preset.
+
+`ANYTOX_API_KEY` takes precedence when set. The provider-specific variable is read only for that provider. Keys are read from the environment, never from a command-line flag.
 
 ```sh
 ANYTOX_API_KEY=... npx anytox notes.txt --ai \
@@ -212,9 +214,9 @@ Remote `https:` images are downloaded and embedded by default. `--no-embed` leav
 
 | Variable | Effect |
 | --- | --- |
-| `AGNES_API_KEY` | API key for the Agnes provider |
-| `OPENROUTER_API_KEY` | API key for OpenRouter |
 | `ANYTOX_API_KEY` | API key for any provider; takes precedence |
+| `OPENROUTER_API_KEY` | API key for `--provider openrouter` |
+| `AGNES_API_KEY` | API key for `--provider agnes` |
 | `ANYTOX_BROWSER` | Path to Chrome, Edge, or Chromium for PDF and PNG |
 | `NO_COLOR` | Disable colour in terminal messages |
 

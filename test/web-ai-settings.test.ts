@@ -10,8 +10,8 @@ import {
 import type { AiSettings } from '../web/ai-settings.js';
 
 const settings: AiSettings = {
-  provider: 'agnes',
-  model: 'agnes-3.0-flash',
+  provider: 'openrouter',
+  model: 'some/model',
   baseURL: '',
   apiKey: 'sk-test',
   remember: false,
@@ -65,6 +65,13 @@ describe('AI settings storage', () => {
     expect(loadAiSettings()).toBeNull();
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it('keeps settings saved before a provider was chosen', () => {
+    const unset = { ...settings, provider: '' as const, model: '' };
+    saveAiSettings(unset);
+
+    expect(loadAiSettings()).toEqual(unset);
   });
 
   it('ignores malformed or incomplete stored data', () => {

@@ -1,7 +1,7 @@
-export type AiProvider = 'agnes' | 'openrouter' | 'openai-compatible';
+export type AiProvider = 'openrouter' | 'openai-compatible' | 'agnes';
 
 export interface AiSettings {
-  provider: AiProvider;
+  provider: AiProvider | '';
   model: string;
   baseURL: string;
   apiKey: string;
@@ -24,11 +24,12 @@ function parse(value: string | null): AiSettings | null {
       return null;
     }
     const record = data as Record<string, unknown>;
-    if (!isAiProvider(record.provider) || typeof record.apiKey !== 'string') {
+    const provider = record.provider === '' ? '' : record.provider;
+    if ((provider !== '' && !isAiProvider(provider)) || typeof record.apiKey !== 'string') {
       return null;
     }
     return {
-      provider: record.provider,
+      provider,
       model: typeof record.model === 'string' ? record.model : '',
       baseURL: typeof record.baseURL === 'string' ? record.baseURL : '',
       apiKey: record.apiKey,

@@ -71,7 +71,7 @@ interface AiConfig {
 
 type StructureFn = (doc: Doc, sourceText: string, options: AiConfig) => Promise<unknown>;
 
-const PROVIDER_NAMES: readonly ProviderName[] = ['agnes', 'openrouter', 'openai-compatible'];
+const PROVIDER_NAMES: readonly ProviderName[] = ['openrouter', 'openai-compatible', 'agnes'];
 const useColor = process.stdout.isTTY === true && process.env.NO_COLOR === undefined;
 const BROWSER_EXPORT_TIMEOUT_MS = 60_000;
 const BROWSER_MISSING =
@@ -118,7 +118,7 @@ function usage(): string {
     '      --lang <code>     Set the document language',
     '      --json            Print Doc JSON to stdout',
     '      --ai              Structure the input with a model',
-    '      --provider <name> agnes, openrouter, or openai-compatible',
+    '      --provider <name> openrouter, openai-compatible, or agnes (required with --ai)',
     '      --model <id>      Model id',
     '      --base-url <url>  OpenAI-compatible base URL',
     '      --no-embed        Keep remote images as links',
@@ -324,18 +324,26 @@ async function runPng(positionals: string[], values: CliValues): Promise<number>
   return 0;
 }
 
-function providerName(value?: string): ProviderName {
+const PROVIDER_REQUIRED =
+  '--ai needs a provider. Pass --provider openrouter or --provider openai-compatible (with --base-url), ' +
+  'plus --model <model-id>. Set your key in ANYTOX_API_KEY.';
+
+function providerName(values: CliValues): ProviderName {
+  const value = values.provider;
   if (value === undefined) {
-    return 'agnes';
+    if (values['base-url'] !== undefined) {
+      return 'openai-compatible';
+    }
+    throw new CliError(PROVIDER_REQUIRED, 2);
   }
   if ((PROVIDER_NAMES as readonly string[]).includes(value)) {
     return value as ProviderName;
   }
-  throw new CliError(`Unknown provider: ${value}`, 2);
+  throw new CliError('Unknown provider: ' + value + '. Use openrouter, openai-compatible or agnes.', 2);
 }
 
 function aiConfig(values: CliValues): AiConfig {
-  const provider = providerName(values.provider);
+  const provider = providerName(values);
   const preset: ProviderPreset = PROVIDERS[provider];
   const apiKey = process.env.ANYTOX_API_KEY || process.env[preset.env] || '';
   const envNames = preset.env === 'ANYTOX_API_KEY' ? 'ANYTOX_API_KEY' : `ANYTOX_API_KEY or ${preset.env}`;

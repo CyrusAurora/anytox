@@ -291,6 +291,33 @@ async function expandAiPanel(page: Page): Promise<void> {
   await page.locator('#ai-panel summary').click();
 }
 
+async function chooseOpenRouter(page: Page): Promise<void> {
+  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#ai-model').fill('some/model');
+}
+
+test('the AI panel starts without a provider and asks for one', async ({ page }) => {
+  let requests = 0;
+  await page.route('https://**/*chat/completions', async (route) => {
+    requests += 1;
+    await route.abort();
+  });
+
+  await gotoApp(page);
+  await page.locator('[data-lang="en"]').click();
+  await page.locator('[data-sample="zh"]').click();
+  await expandAiPanel(page);
+
+  await expect(page.locator('#ai-provider')).toHaveValue('');
+  await expect(page.locator('#ai-provider option').first()).toHaveText('Choose a provider');
+  await expect(page.locator('#ai-model')).toHaveValue('');
+
+  await page.locator('#ai-key').fill('sk-test');
+  await page.locator('#ai-arrange').click();
+  await expect(page.locator('#ai-status')).toContainText('Choose a provider');
+  expect(requests).toBe(0);
+});
+
 test('AI arrange regroups sections but keeps the author headings', async ({ page }) => {
   const outline = {
     title: '一座城市的骑行一年',
@@ -302,7 +329,7 @@ test('AI arrange regroups sections but keeps the author headings', async ({ page
     ],
   };
 
-  await page.route('https://apihub.agnes-ai.com/**', async (route) => {
+  await page.route('https://openrouter.ai/**', async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: CORS_HEADERS });
       return;
@@ -322,6 +349,7 @@ test('AI arrange regroups sections but keeps the author headings', async ({ page
   await expect(frame.locator('h1')).toHaveText('一座城市的骑行一年');
 
   await expandAiPanel(page);
+  await chooseOpenRouter(page);
   await page.locator('#ai-key').fill('sk-test');
   await page.locator('#ai-arrange').click();
 
@@ -330,7 +358,7 @@ test('AI arrange regroups sections but keeps the author headings', async ({ page
 });
 
 test('AI arrange shows an inline error when the key is rejected', async ({ page }) => {
-  await page.route('https://apihub.agnes-ai.com/**', async (route) => {
+  await page.route('https://openrouter.ai/**', async (route) => {
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: CORS_HEADERS });
       return;
@@ -350,6 +378,7 @@ test('AI arrange shows an inline error when the key is rejected', async ({ page 
   await expect(frame.locator('h1')).toHaveText('一座城市的骑行一年');
 
   await expandAiPanel(page);
+  await chooseOpenRouter(page);
   await page.locator('#ai-key').fill('bad-key');
   await page.locator('#ai-arrange').click();
 

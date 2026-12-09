@@ -266,9 +266,10 @@ const AI_PANEL_MARKUP = `
     <div class="ai-field">
       <label class="ai-label" for="ai-provider" data-i18n="aiProvider">Provider</label>
       <select id="ai-provider" class="ai-input">
-        <option value="agnes">Agnes</option>
+        <option value="" data-i18n="aiChooseProvider">Choose a provider</option>
         <option value="openrouter">OpenRouter</option>
         <option value="openai-compatible" data-i18n="aiOtherProvider">Other OpenAI-compatible</option>
+        <option value="agnes">Agnes</option>
       </select>
     </div>
     <div class="ai-field">
@@ -354,7 +355,7 @@ function setStatus(key: StatusKey | null, tone?: 'error', busyState = false): vo
 
 function aiSettingsFromForm(): AiSettings {
   return {
-    provider: isAiProvider(aiProvider.value) ? aiProvider.value : 'agnes',
+    provider: isAiProvider(aiProvider.value) ? aiProvider.value : '',
     model: aiModel.value.trim(),
     baseURL: aiBaseUrl.value.trim(),
     apiKey: aiKey.value.trim(),
@@ -407,11 +408,11 @@ function renderAiControls(): void {
   renderAiStatus();
 }
 
-function presetModel(provider: AiProvider): string {
-  return provider === 'openai-compatible' ? '' : PROVIDERS[provider].model ?? '';
+function presetModel(provider: AiProvider | ''): string {
+  return provider === '' || provider === 'openai-compatible' ? '' : (PROVIDERS[provider].model ?? '');
 }
 
-function applyAiProvider(provider: AiProvider, resetModel: boolean): void {
+function applyAiProvider(provider: AiProvider | '', resetModel: boolean): void {
   aiProvider.value = provider;
   aiBaseUrlGroup.hidden = provider !== 'openai-compatible';
   if (resetModel) {
@@ -423,7 +424,7 @@ function applyAiProvider(provider: AiProvider, resetModel: boolean): void {
 function initAi(): void {
   const stored = loadAiSettings();
   if (stored === null) {
-    applyAiProvider('agnes', true);
+    applyAiProvider('', true);
   } else {
     applyAiProvider(stored.provider, false);
     aiModel.value = stored.model;
@@ -435,6 +436,9 @@ function initAi(): void {
 }
 
 function aiConfig(settings: AiSettings): { baseURL: string; apiKey: string; model: string } | null {
+  if (settings.provider === '') {
+    return null;
+  }
   const baseURL =
     settings.provider === 'openai-compatible'
       ? settings.baseURL
@@ -803,10 +807,8 @@ for (const button of langButtons) {
 }
 
 aiProvider.addEventListener('change', () => {
-  if (isAiProvider(aiProvider.value)) {
-    applyAiProvider(aiProvider.value, true);
-    persistAiSettings();
-  }
+  applyAiProvider(isAiProvider(aiProvider.value) ? aiProvider.value : '', true);
+  persistAiSettings();
 });
 
 for (const input of [aiModel, aiBaseUrl, aiKey]) {

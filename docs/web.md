@@ -36,9 +36,11 @@ The optional “Arrange with AI” panel sends the current document and its sour
 
 | Provider | Base URL | Model |
 | --- | --- | --- |
-| Agnes | `https://apihub.agnes-ai.com/v1` | `agnes-3.0-flash` |
 | OpenRouter | `https://openrouter.ai/api/v1` | Enter a model |
 | Other OpenAI-compatible | Enter a base URL | Enter a model |
+| Agnes | `https://apihub.agnes-ai.com/v1` | `agnes-3.0-flash` |
+
+The panel starts with no provider selected. Choose one, then enter a model and your API key.
 
 The API key is sent only to that provider. It is not sent to the app host.
 
