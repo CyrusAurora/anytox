@@ -182,7 +182,7 @@ See [MCP and skill](agents.md) for the tool list and client configuration.
 `--ai` uses a model only to arrange sections. The source text is not rewritten. Tables, numbers, images, and code stay as imported.
 
 ```sh
-ANYTOX_API_KEY=... npx anytox notes.txt --ai
+ANYTOX_API_KEY=... npx anytox notes.txt --ai --provider openrouter --model <model-id>
 ```
 
 | Provider | Default base URL | Default model | Key variable |

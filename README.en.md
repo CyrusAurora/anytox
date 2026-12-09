@@ -75,10 +75,10 @@ PDF and PNG use the Chrome, Edge or Chromium already on your computer. If it isn
 For long text without headings, or text pulled out of a PDF, a model can split it into sections and name them:
 
 ```sh
-ANYTOX_API_KEY=... npx anytox notes.txt --ai
+ANYTOX_API_KEY=... npx anytox notes.txt --ai --provider openrouter --model <model-id>
 ```
 
-The model only decides where sections start and what they are called. Your text is kept as written, numbers never pass through the model, and headings you already wrote stay. It uses [Agnes AI](https://agnes-ai.com) by default, which has a free tier; OpenRouter or any OpenAI-compatible service works too, chosen with `--provider`, `--model` and `--base-url`. The web app has the same option, and your key stays in your browser.
+The model only decides where sections start and what they are called. Your text is kept as written, numbers never pass through the model, and headings you already wrote stay. Bring your own API key: OpenRouter or any OpenAI-compatible service works, chosen with `--provider`, `--model` and `--base-url`. The web app has the same option, and your key stays in your browser.
 
 ## For coding agents
 
