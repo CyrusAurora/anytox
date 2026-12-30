@@ -1,7 +1,4 @@
-export type AiProvider = 'openrouter' | 'openai-compatible' | 'agnes';
-
 export interface AiSettings {
-  provider: AiProvider | '';
   model: string;
   baseURL: string;
   apiKey: string;
@@ -10,9 +7,13 @@ export interface AiSettings {
 
 export const AI_SETTINGS_KEY = 'anytox.web.ai';
 
-export function isAiProvider(value: unknown): value is AiProvider {
-  return value === 'agnes' || value === 'openrouter' || value === 'openai-compatible';
-}
+// Settings saved by older versions named a preset provider instead of a
+// base URL. Keep the user's model and key, and surface that provider's
+// endpoint as an editable base URL so nothing is silently lost.
+const LEGACY_PROVIDER_BASE_URLS: Record<string, string> = {
+  openrouter: 'https://openrouter.ai/api/v1',
+  agnes: 'https://apihub.agnes-ai.com/v1',
+};
 
 function parse(value: string | null): AiSettings | null {
   if (value === null) {
@@ -24,14 +25,17 @@ function parse(value: string | null): AiSettings | null {
       return null;
     }
     const record = data as Record<string, unknown>;
-    const provider = record.provider === '' ? '' : record.provider;
-    if ((provider !== '' && !isAiProvider(provider)) || typeof record.apiKey !== 'string') {
+    if (typeof record.apiKey !== 'string') {
       return null;
     }
+    const storedBaseURL = typeof record.baseURL === 'string' ? record.baseURL : '';
+    const legacyBaseURL =
+      typeof record.provider === 'string'
+        ? (LEGACY_PROVIDER_BASE_URLS[record.provider] ?? '')
+        : '';
     return {
-      provider,
       model: typeof record.model === 'string' ? record.model : '',
-      baseURL: typeof record.baseURL === 'string' ? record.baseURL : '',
+      baseURL: storedBaseURL === '' ? legacyBaseURL : storedBaseURL,
       apiKey: record.apiKey,
       remember: record.remember === true,
     };

@@ -292,11 +292,11 @@ async function expandAiPanel(page: Page): Promise<void> {
 }
 
 async function chooseOpenRouter(page: Page): Promise<void> {
-  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#ai-base-url').fill('https://openrouter.ai/api/v1');
   await page.locator('#ai-model').fill('some/model');
 }
 
-test('the AI panel starts without a provider and asks for one', async ({ page }) => {
+test('the AI panel starts empty and asks for a base URL, model, and key', async ({ page }) => {
   let requests = 0;
   await page.route('https://**/*chat/completions', async (route) => {
     requests += 1;
@@ -308,13 +308,12 @@ test('the AI panel starts without a provider and asks for one', async ({ page })
   await page.locator('[data-sample="zh"]').click();
   await expandAiPanel(page);
 
-  await expect(page.locator('#ai-provider')).toHaveValue('');
-  await expect(page.locator('#ai-provider option').first()).toHaveText('Choose a provider');
+  await expect(page.locator('#ai-base-url')).toHaveValue('');
   await expect(page.locator('#ai-model')).toHaveValue('');
 
   await page.locator('#ai-key').fill('sk-test');
   await page.locator('#ai-arrange').click();
-  await expect(page.locator('#ai-status')).toContainText('Choose a provider');
+  await expect(page.locator('#ai-status')).toContainText('Enter a base URL');
   expect(requests).toBe(0);
 });
 
@@ -394,4 +393,19 @@ test('on a phone the result scrolls into view after converting', async ({ page }
   await expect
     .poll(async () => (await page.locator('#preview').boundingBox())?.y ?? 9999)
     .toBeLessThan(844 / 2);
+});
+
+test('theme and view can be chosen before any document is loaded', async ({ page }) => {
+  await gotoApp(page);
+  await expect(page.locator('#download')).toBeDisabled();
+  await page.locator('[data-theme-choice="ink"]').click();
+  await expect(page.locator('[data-theme-choice="ink"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-view-choice="deck"]').click();
+  await expect(page.locator('[data-view-choice="deck"]')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.locator('[data-sample="zh"]').click();
+  const frame = page.frameLocator('#preview');
+  await expect(frame.locator('h1')).toHaveText('一座城市的骑行一年');
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'ink');
+  await expect(page.locator('#download')).toBeEnabled();
 });

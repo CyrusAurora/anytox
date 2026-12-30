@@ -32,17 +32,12 @@ Local relative image paths are dropped because the browser has no access to the 
 
 ## AI settings
 
-The optional “Arrange with AI” panel sends the current document and its source text directly from the browser to the provider you choose.
+The optional “Arrange with AI” panel sends the current document and its source text directly from the browser to the base URL you enter.
 
-| Provider | Base URL | Model |
-| --- | --- | --- |
-| OpenRouter | `https://openrouter.ai/api/v1` | Enter a model |
-| Other OpenAI-compatible | Enter a base URL | Enter a model |
-| Agnes | `https://apihub.agnes-ai.com/v1` | `agnes-3.0-flash` |
+There are no preset providers. Enter the base URL of any OpenAI-compatible
+service, a model id, and your API key.
 
-The panel starts with no provider selected. Choose one, then enter a model and your API key.
-
-The API key is sent only to that provider. It is not sent to the app host.
+The API key is sent only to that base URL. It is not sent to the app host.
 
 Settings are stored in browser storage under `anytox.web.ai`:
 

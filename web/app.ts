@@ -2,17 +2,13 @@ import { docToMarkdown } from '../src/export/markdown.js';
 import { importCsv } from '../src/import/csv.js';
 import { importMarkdown } from '../src/import/markdown.js';
 import { importText } from '../src/import/text.js';
-import { LlmError, PROVIDERS } from '../src/llm/client.js';
+import { LlmError } from '../src/llm/client.js';
 import { renderHtml } from '../src/render/index.js';
 import { download, fileNameFor } from '../src/runtime/save.js';
 import { THEMES, validate } from '../src/schema.js';
 import type { Doc, ThemeId } from '../src/schema.js';
-import {
-  isAiProvider,
-  loadAiSettings,
-  saveAiSettings,
-} from './ai-settings.js';
-import type { AiProvider, AiSettings } from './ai-settings.js';
+import { loadAiSettings, saveAiSettings } from './ai-settings.js';
+import type { AiSettings } from './ai-settings.js';
 import { detectLang, STRINGS } from './i18n.js';
 import type { Lang, Strings } from './i18n.js';
 import { SAMPLES } from './samples.js';
@@ -264,21 +260,12 @@ const AI_PANEL_MARKUP = `
   <summary class="ai-summary" data-i18n="aiTitle">Arrange with AI (optional)</summary>
   <div class="ai-body">
     <div class="ai-field">
-      <label class="ai-label" for="ai-provider" data-i18n="aiProvider">Provider</label>
-      <select id="ai-provider" class="ai-input">
-        <option value="" data-i18n="aiChooseProvider">Choose a provider</option>
-        <option value="openrouter">OpenRouter</option>
-        <option value="openai-compatible" data-i18n="aiOtherProvider">Other OpenAI-compatible</option>
-        <option value="agnes">Agnes</option>
-      </select>
+      <label class="ai-label" for="ai-base-url" data-i18n="aiBaseUrl">Base URL</label>
+      <input id="ai-base-url" class="ai-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://…/v1">
     </div>
     <div class="ai-field">
       <label class="ai-label" for="ai-model" data-i18n="aiModel">Model</label>
       <input id="ai-model" class="ai-input" type="text" autocomplete="off" spellcheck="false">
-    </div>
-    <div id="ai-base-url-group" class="ai-field" hidden>
-      <label class="ai-label" for="ai-base-url" data-i18n="aiBaseUrl">Base URL</label>
-      <input id="ai-base-url" class="ai-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://…/v1">
     </div>
     <div class="ai-field">
       <label class="ai-label" for="ai-key" data-i18n="aiApiKey">API key</label>
@@ -312,9 +299,7 @@ function installAiPanel(): void {
 
 installAiPanel();
 
-const aiProvider = byId<HTMLSelectElement>('ai-provider');
 const aiModel = byId<HTMLInputElement>('ai-model');
-const aiBaseUrlGroup = byId<HTMLDivElement>('ai-base-url-group');
 const aiBaseUrl = byId<HTMLInputElement>('ai-base-url');
 const aiKey = byId<HTMLInputElement>('ai-key');
 const aiReveal = byId<HTMLButtonElement>('ai-reveal');
@@ -326,6 +311,8 @@ const aiStatus = byId<HTMLParagraphElement>('ai-status');
 let lang: Lang = readStoredLang() ?? detectLang(navigator.language);
 let strings: Strings = STRINGS[lang];
 let currentDoc: Doc | null = null;
+let pendingTheme: ThemeId = 'paper';
+let pendingView: View = 'page';
 let sourceText = '';
 let busy = false;
 let statusKey: StatusKey | null = null;
@@ -355,7 +342,6 @@ function setStatus(key: StatusKey | null, tone?: 'error', busyState = false): vo
 
 function aiSettingsFromForm(): AiSettings {
   return {
-    provider: isAiProvider(aiProvider.value) ? aiProvider.value : '',
     model: aiModel.value.trim(),
     baseURL: aiBaseUrl.value.trim(),
     apiKey: aiKey.value.trim(),
@@ -368,7 +354,7 @@ function persistAiSettings(): void {
 }
 
 function updateAiModelPlaceholder(): void {
-  aiModel.placeholder = aiProvider.value === 'openrouter' ? strings.aiModelPlaceholder : '';
+  aiModel.placeholder = strings.aiModelPlaceholder;
 }
 
 function renderAiStatus(): void {
@@ -408,25 +394,9 @@ function renderAiControls(): void {
   renderAiStatus();
 }
 
-function presetModel(provider: AiProvider | ''): string {
-  return provider === '' || provider === 'openai-compatible' ? '' : (PROVIDERS[provider].model ?? '');
-}
-
-function applyAiProvider(provider: AiProvider | '', resetModel: boolean): void {
-  aiProvider.value = provider;
-  aiBaseUrlGroup.hidden = provider !== 'openai-compatible';
-  if (resetModel) {
-    aiModel.value = presetModel(provider);
-  }
-  updateAiModelPlaceholder();
-}
-
 function initAi(): void {
   const stored = loadAiSettings();
-  if (stored === null) {
-    applyAiProvider('', true);
-  } else {
-    applyAiProvider(stored.provider, false);
+  if (stored !== null) {
     aiModel.value = stored.model;
     aiBaseUrl.value = stored.baseURL;
     aiKey.value = stored.apiKey;
@@ -436,17 +406,10 @@ function initAi(): void {
 }
 
 function aiConfig(settings: AiSettings): { baseURL: string; apiKey: string; model: string } | null {
-  if (settings.provider === '') {
+  if (settings.baseURL === '' || settings.model === '' || settings.apiKey === '') {
     return null;
   }
-  const baseURL =
-    settings.provider === 'openai-compatible'
-      ? settings.baseURL
-      : PROVIDERS[settings.provider].baseURL;
-  if (baseURL === '' || settings.model === '' || settings.apiKey === '') {
-    return null;
-  }
-  return { baseURL, apiKey: settings.apiKey, model: settings.model };
+  return { baseURL: settings.baseURL, apiKey: settings.apiKey, model: settings.model };
 }
 
 function aiErrorMessage(error: unknown): StatusKey {
@@ -528,14 +491,18 @@ function setPreview(html: string): void {
 }
 
 function syncControls(): void {
-  const theme = currentDoc?.theme ?? 'paper';
+  const theme = currentDoc?.theme ?? pendingTheme;
   for (const button of themeButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
   }
-  const view = currentDoc?.view ?? 'page';
+  const view = currentDoc?.view ?? pendingView;
   for (const button of viewButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.viewChoice === view));
   }
+  const noDoc = currentDoc === null;
+  downloadButton.disabled = noDoc;
+  openTabButton.disabled = noDoc;
+  copyButton.disabled = noDoc;
 }
 
 function renderPreview(): void {
@@ -581,7 +548,7 @@ async function runConversion(
   setBusy(true);
   setStatus(progress, undefined, true);
   try {
-    currentDoc = dropUnsupportedImages(await load());
+    currentDoc = { ...dropUnsupportedImages(await load()), theme: pendingTheme, view: pendingView };
     renderPreview();
     setStatus(null);
     revealPreview();
@@ -670,18 +637,18 @@ function applyLanguage(next: Lang): void {
 }
 
 function setTheme(theme: ThemeId): void {
-  if (currentDoc === null) {
-    return;
+  pendingTheme = theme;
+  if (currentDoc !== null) {
+    currentDoc = { ...currentDoc, theme };
   }
-  currentDoc = { ...currentDoc, theme };
   renderPreview();
 }
 
 function setView(view: View): void {
-  if (currentDoc === null) {
-    return;
+  pendingView = view;
+  if (currentDoc !== null) {
+    currentDoc = { ...currentDoc, view };
   }
-  currentDoc = { ...currentDoc, view };
   renderPreview();
 }
 
@@ -806,11 +773,6 @@ for (const button of langButtons) {
   });
 }
 
-aiProvider.addEventListener('change', () => {
-  applyAiProvider(isAiProvider(aiProvider.value) ? aiProvider.value : '', true);
-  persistAiSettings();
-});
-
 for (const input of [aiModel, aiBaseUrl, aiKey]) {
   input.addEventListener('input', persistAiSettings);
 }
@@ -838,6 +800,8 @@ window.addEventListener('message', (event) => {
     return;
   }
   currentDoc = event.data.doc as Doc;
+  pendingTheme = currentDoc.theme ?? pendingTheme;
+  pendingView = currentDoc.view ?? pendingView;
   syncControls();
 });
 

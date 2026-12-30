@@ -34,9 +34,6 @@ export interface Strings {
   unsupported: string;
   failed: string;
   aiTitle: string;
-  aiProvider: string;
-  aiChooseProvider: string;
-  aiOtherProvider: string;
   aiModel: string;
   aiModelPlaceholder: string;
   aiBaseUrl: string;
@@ -90,21 +87,18 @@ const EN: Strings = {
   unsupported: 'This file type is not supported.',
   failed: 'Could not convert this file.',
   aiTitle: 'Arrange with AI (optional)',
-  aiProvider: 'Provider',
-  aiChooseProvider: 'Choose a provider',
-  aiOtherProvider: 'Other OpenAI-compatible',
   aiModel: 'Model',
-  aiModelPlaceholder: 'e.g. a :free model id',
+  aiModelPlaceholder: 'Model id',
   aiBaseUrl: 'Base URL',
   aiApiKey: 'API key',
   aiShowKey: 'Show',
   aiHideKey: 'Hide',
   aiRemember: 'Remember on this device',
-  aiHelper: 'Your key and text go straight from this browser to the provider you choose.',
+  aiHelper: 'Your key and text go straight from this browser to the base URL you enter.',
   aiArrange: 'Arrange',
   aiArranging: 'Arranging…',
   aiCancel: 'Cancel',
-  aiMissing: 'Choose a provider, then enter a model and an API key. Other services also need a base URL.',
+  aiMissing: 'Enter a base URL, a model, and an API key.',
   aiKeyRejected: 'The key was rejected.',
   aiProviderBusy: 'The provider is busy. Try again in a minute.',
   aiUnreachable: "This provider can't be reached from the browser. Use the command line instead.",
@@ -146,21 +140,18 @@ const ZH: Strings = {
   unsupported: '不支持这种文件类型。',
   failed: '无法转换这个文件。',
   aiTitle: '用 AI 整理结构（可选）',
-  aiProvider: '服务商',
-  aiChooseProvider: '选择服务商',
-  aiOtherProvider: '其他 OpenAI 兼容',
   aiModel: '模型',
-  aiModelPlaceholder: 'e.g. a :free model id',
-  aiBaseUrl: '基础 URL',
+  aiModelPlaceholder: 'Model id',
+  aiBaseUrl: '接口地址（Base URL）',
   aiApiKey: 'API 密钥',
   aiShowKey: '显示',
   aiHideKey: '隐藏',
   aiRemember: '在此设备上记住',
-  aiHelper: '密钥和文本只会从这个浏览器直接发给你选的服务商。',
+  aiHelper: '密钥和文本只会从这个浏览器直接发到你填的基础 URL。',
   aiArrange: '整理',
   aiArranging: '正在整理…',
   aiCancel: '取消',
-  aiMissing: '请先选择服务商，再填写模型和 API 密钥；其他服务还需要基础 URL。',
+  aiMissing: '请填写基础 URL、模型和 API 密钥。',
   aiKeyRejected: '密钥被拒绝。',
   aiProviderBusy: '服务商繁忙，请一分钟后再试。',
   aiUnreachable: '无法从这个浏览器访问该服务商，请改用命令行。',
