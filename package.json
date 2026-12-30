@@ -1,6 +1,6 @@
 {
   "name": "anytox",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Turn Markdown, CSV, PDF or a web page into one editable HTML file that reads as a page and presents as a deck.",
   "type": "module",
   "license": "MIT",
@@ -72,5 +72,8 @@
     "marked": "^18.4.0",
     "turndown": "^7.2.5",
     "unpdf": "^3.0.0"
+  },
+  "overrides": {
+    "domutils": "^4.1.2"
   }
 }

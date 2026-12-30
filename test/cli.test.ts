@@ -304,11 +304,11 @@ describe('cli conversions', () => {
 
     const version = run(['--version']);
     expect(version.status).toBe(0);
-    expect(version.stdout.trim()).toBe('1.0.2');
+    expect(version.stdout.trim()).toBe('1.0.3');
 
     const shortVersion = run(['-v']);
     expect(shortVersion.status).toBe(0);
-    expect(shortVersion.stdout.trim()).toBe('1.0.2');
+    expect(shortVersion.stdout.trim()).toBe('1.0.3');
   });
 });
 
