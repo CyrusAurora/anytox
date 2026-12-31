@@ -75,10 +75,10 @@ PDF 和 PNG 用的是你电脑上已有的 Chrome、Edge 或 Chromium。找不�
 没有标题的长文、从 PDF 抽出来的文字，可以交给模型分章节、起标题：
 
 ```sh
-ANYTOX_API_KEY=... npx anytox notes.txt --ai --provider openrouter --model <model-id>
+ANYTOX_API_KEY=... npx anytox report.md --ai --base-url https://api.example.com/v1 --model model-name
 ```
 
-模型只决定在哪里分段、每段叫什么。正文原样保留，数字不经过模型。你已经写好的标题会保留。用你自己的 API Key：OpenRouter 或任何兼容 OpenAI 接口的服务都可以，用 `--provider`、`--model`、`--base-url` 指定。网页版也有同样的功能，密钥只保存在你的浏览器里。
+模型只决定在哪里分段、每段叫什么。正文原样保留，数字不经过模型。你已经写好的标题会保留。用你自己的 API Key：任何兼容 OpenAI 接口的服务都可以，用 `--base-url` 和 `--model` 指定，密钥放在环境变量 `ANYTOX_API_KEY` 里。没有预置的服务商。网页版也有同样的功能，密钥只保存在你的浏览器里。
 
 ## 给 AI 助手用
 

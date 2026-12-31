@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chat, LlmError, PROVIDERS, parseJsonReply } from '../src/llm/client.js';
+import { chat, LlmError, parseJsonReply } from '../src/llm/client.js';
 
 function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -25,18 +25,6 @@ const base = {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
-});
-
-describe('PROVIDERS', () => {
-  it('exposes presets with expected values', () => {
-    expect(PROVIDERS.agnes.baseURL).toBe('https://apihub.agnes-ai.com/v1');
-    expect(PROVIDERS.agnes.model).toBe('agnes-3.0-flash');
-    expect(PROVIDERS.agnes.env).toBe('AGNES_API_KEY');
-    expect(PROVIDERS.openrouter.baseURL).toBe('https://openrouter.ai/api/v1');
-    expect(PROVIDERS.openrouter.model).toBeNull();
-    expect(PROVIDERS.openrouter.env).toBe('OPENROUTER_API_KEY');
-    expect(PROVIDERS['openai-compatible'].env).toBe('ANYTOX_API_KEY');
-  });
 });
 
 describe('chat', () => {

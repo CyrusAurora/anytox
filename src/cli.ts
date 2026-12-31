@@ -13,8 +13,6 @@ import { detectKind, importAny, importPdf } from './import/index.js';
 import type { ImportKind } from './import/index.js';
 import { importHtml } from './import/html.js';
 import { runMcpServer } from './mcp.js';
-import { PROVIDERS } from './llm/client.js';
-import type { ProviderName, ProviderPreset } from './llm/client.js';
 import { renderHtml } from './render/index.js';
 import { normalize, THEMES, validate } from './schema.js';
 import type { Doc, Issue, ThemeId } from './schema.js';
@@ -28,7 +26,6 @@ const OPTIONS = {
   lang: { type: 'string' },
   json: { type: 'boolean' },
   ai: { type: 'boolean' },
-  provider: { type: 'string' },
   model: { type: 'string' },
   'base-url': { type: 'string' },
   open: { type: 'boolean' },
@@ -49,7 +46,6 @@ interface CliValues {
   lang?: string;
   json?: boolean;
   ai?: boolean;
-  provider?: string;
   model?: string;
   'base-url'?: string;
   open?: boolean;
@@ -64,14 +60,12 @@ interface CliValues {
 
 interface AiConfig {
   apiKey: string;
-  provider: ProviderName;
   baseURL: string;
   model: string;
 }
 
 type StructureFn = (doc: Doc, sourceText: string, options: AiConfig) => Promise<unknown>;
 
-const PROVIDER_NAMES: readonly ProviderName[] = ['openrouter', 'openai-compatible', 'agnes'];
 const useColor = process.stdout.isTTY === true && process.env.NO_COLOR === undefined;
 const BROWSER_EXPORT_TIMEOUT_MS = 60_000;
 const BROWSER_MISSING =
@@ -118,9 +112,8 @@ function usage(): string {
     '      --lang <code>     Set the document language',
     '      --json            Print Doc JSON to stdout',
     '      --ai              Structure the input with a model',
-    '      --provider <name> openrouter, openai-compatible, or agnes (required with --ai)',
-    '      --model <id>      Model id',
-    '      --base-url <url>  OpenAI-compatible base URL',
+    '      --model <id>      Model id (required with --ai)',
+    '      --base-url <url>  OpenAI-compatible base URL (required with --ai)',
     '      --no-embed        Keep remote images as links',
     '      --open            Open the output file',
     '      --paper <size>    PDF paper: a4 (default) or letter',
@@ -324,45 +317,26 @@ async function runPng(positionals: string[], values: CliValues): Promise<number>
   return 0;
 }
 
-const PROVIDER_REQUIRED =
-  '--ai needs a provider. Pass --provider openrouter or --provider openai-compatible (with --base-url), ' +
-  'plus --model <model-id>. Set your key in ANYTOX_API_KEY.';
-
-function providerName(values: CliValues): ProviderName {
-  const value = values.provider;
-  if (value === undefined) {
-    if (values['base-url'] !== undefined) {
-      return 'openai-compatible';
-    }
-    throw new CliError(PROVIDER_REQUIRED, 2);
-  }
-  if ((PROVIDER_NAMES as readonly string[]).includes(value)) {
-    return value as ProviderName;
-  }
-  throw new CliError('Unknown provider: ' + value + '. Use openrouter, openai-compatible or agnes.', 2);
-}
-
 function aiConfig(values: CliValues): AiConfig {
-  const provider = providerName(values);
-  const preset: ProviderPreset = PROVIDERS[provider];
-  const apiKey = process.env.ANYTOX_API_KEY || process.env[preset.env] || '';
-  const envNames = preset.env === 'ANYTOX_API_KEY' ? 'ANYTOX_API_KEY' : `ANYTOX_API_KEY or ${preset.env}`;
-
+  const apiKey = process.env.ANYTOX_API_KEY || '';
   if (apiKey === '') {
-    throw new CliError(`Missing API key. Set ${envNames}.`, 2);
+    throw new CliError('Missing API key. Set ANYTOX_API_KEY.', 2);
   }
 
-  const baseURL = values['base-url'] ?? preset.baseURL;
-  if (baseURL === undefined || baseURL === '') {
-    throw new CliError(`Missing base URL. Set --base-url for provider ${provider}.`, 2);
+  const baseURL = values['base-url'] ?? '';
+  if (baseURL === '') {
+    throw new CliError(
+      'Missing base URL. Pass --base-url <url> with --ai, for example --base-url https://api.example.com/v1.',
+      2,
+    );
   }
 
-  const model = values.model ?? preset.model ?? '';
+  const model = values.model ?? '';
   if (model === '') {
-    throw new CliError(`Missing model. Set --model for provider ${provider}.`, 2);
+    throw new CliError('Missing model. Pass --model <model-id> with --ai.', 2);
   }
 
-  return { apiKey, provider, baseURL, model };
+  return { apiKey, baseURL, model };
 }
 
 async function loadStructure(): Promise<StructureFn> {

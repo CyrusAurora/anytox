@@ -57,9 +57,8 @@ A saved Doc JSON file is validated and rendered directly. This is useful for edi
 | `--lang <code>` | Set the document language |
 | `--json` | Print normalized Doc JSON instead of writing HTML |
 | `--ai` | Ask a model for a section outline before rendering |
-| `--provider <name>` | Choose the service for `--ai`: `openrouter`, `openai-compatible`, or `agnes` |
-| `--model <id>` | Set the model id |
-| `--base-url <url>` | Set the OpenAI-compatible base URL |
+| `--model <id>` | Set the model id (required with `--ai`) |
+| `--base-url <url>` | Set the OpenAI-compatible base URL (required with `--ai`) |
 | `--no-embed` | Keep remote `https:` images as links |
 | `--open` | Open the written file |
 | `--paper <size>` | PDF paper size: `a4` (default) or `letter` |
@@ -182,25 +181,10 @@ See [MCP and skill](agents.md) for the tool list and client configuration.
 `--ai` uses a model only to arrange sections. The source text is not rewritten. Tables, numbers, images, and code stay as imported.
 
 ```sh
-ANYTOX_API_KEY=... npx anytox notes.txt --ai --provider openrouter --model <model-id>
+ANYTOX_API_KEY=... npx anytox report.md --ai --base-url https://api.example.com/v1 --model model-name
 ```
 
-| Provider | Default base URL | Default model | Key variable |
-| --- | --- | --- | --- |
-| `openrouter` | `https://openrouter.ai/api/v1` | none, set `--model` | `OPENROUTER_API_KEY` |
-| `openai-compatible` | none, set `--base-url` | none, set `--model` | `ANYTOX_API_KEY` |
-| `agnes` | `https://apihub.agnes-ai.com/v1` | `agnes-3.0-flash` | `AGNES_API_KEY` |
-
-There is no default provider. `--ai` needs `--provider`, or `--base-url` on its own, which means `openai-compatible`. Without either it stops and tells you what to pass. Always set `--model`, except with `agnes`, which has a preset.
-
-`ANYTOX_API_KEY` takes precedence when set. The provider-specific variable is read only for that provider. Keys are read from the environment, never from a command-line flag.
-
-```sh
-ANYTOX_API_KEY=... npx anytox notes.txt --ai \
-  --provider openai-compatible \
-  --base-url https://api.example.com/v1 \
-  --model model-name
-```
+There are no preset providers. `--ai` needs your own `--base-url` and `--model`, and your key in `ANYTOX_API_KEY`. The key is read from the environment, never from a command-line flag. Without any of the three it stops and tells you what to pass.
 
 If the outline cannot be validated after one repair round, the deterministic document is used and a warning is printed. CSV input skips AI mode with a notice.
 
@@ -214,9 +198,7 @@ Remote `https:` images are downloaded and embedded by default. `--no-embed` leav
 
 | Variable | Effect |
 | --- | --- |
-| `ANYTOX_API_KEY` | API key for any provider; takes precedence |
-| `OPENROUTER_API_KEY` | API key for `--provider openrouter` |
-| `AGNES_API_KEY` | API key for `--provider agnes` |
+| `ANYTOX_API_KEY` | API key for `--ai` |
 | `ANYTOX_BROWSER` | Path to Chrome, Edge, or Chromium for PDF and PNG |
 | `NO_COLOR` | Disable colour in terminal messages |
 
@@ -228,7 +210,7 @@ Colour is used only when standard output is a terminal and `NO_COLOR` is unset.
 | --- | --- |
 | `0` | Success, help, or version |
 | `1` | Conversion failed, invalid document, write failure, AI request failure, or browser export failure |
-| `2` | Usage error, unknown flag or provider, missing input, missing API key, invalid dimensions, or no browser found |
+| `2` | Usage error, unknown flag, missing input, missing API key, invalid dimensions, or no browser found |
 
 Errors go to standard error. Warnings start with `anytox: warning:`.
 

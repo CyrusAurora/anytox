@@ -27,30 +27,6 @@ export interface ChatResult {
   usage?: ChatUsage;
 }
 
-export interface ProviderPreset {
-  baseURL?: string;
-  model?: string | null;
-  env: string;
-}
-
-export const PROVIDERS = {
-  agnes: {
-    baseURL: 'https://apihub.agnes-ai.com/v1',
-    model: 'agnes-3.0-flash',
-    env: 'AGNES_API_KEY',
-  },
-  openrouter: {
-    baseURL: 'https://openrouter.ai/api/v1',
-    model: null,
-    env: 'OPENROUTER_API_KEY',
-  },
-  'openai-compatible': {
-    env: 'ANYTOX_API_KEY',
-  },
-} as const satisfies Record<string, ProviderPreset>;
-
-export type ProviderName = keyof typeof PROVIDERS;
-
 export class LlmError extends Error {
   readonly status?: number;
 
